@@ -16,7 +16,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
-import org.apache.commons.lang3.StringUtils;
+import io.jsonwebtoken.lang.Strings;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -34,14 +34,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         final String authHeader= request.getHeader("Authorization");
         final String jwt;
         final String userEmail;
-        if(StringUtils.isEmpty(authHeader) || !StringUtils.startsWithIgnoreCase(authHeader,"Bearer ")) {
+        if(!Strings.hasLength(authHeader) || !Strings.startsWithIgnoreCase(authHeader,"Bearer ")) {
             filterChain.doFilter(request,response);
             return;
         }
         jwt=authHeader.substring( 7);
         userEmail=jwtUtil.extractUserName(jwt);
-        if(StringUtils.isNotEmpty(userEmail)
-            && SecurityContextHolder.getContext().getAuthentication() == null){
+        if(Strings.hasLength(userEmail)
+                && SecurityContextHolder.getContext().getAuthentication() == null){
             {
                 UserDetails userDetails = userService.userDetailService().loadUserByUsername(userEmail);
                 if (jwtUtil.isTokenValid(jwt,userDetails))
